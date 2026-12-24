@@ -1,6 +1,8 @@
 # BS CADO Cloud Lab: Cloud Is the Platform
 
-Launch your first cloud server, publish it, secure it, ship it in containers and automate it with AI. A welcome lab for BS CADO Semester I, DIT - FEST - Hamdard University, with an optional mini-cloud demo.
+Launch your first cloud server, publish it, secure it, ship it in containers, and automate it with AI. A welcome lab for **BS CADO Semester I**, DIT - FEST - Hamdard University, with an optional mini-cloud demo.
+
+> **Cost & Security Reminder:** Never use the AWS Root user for daily lab work. Enable MFA and AWS Budgets/billing alerts before launching EC2 instances or running monitoring stacks.
 
 ## Author
 **Iqbal Uddin Khan**, Assistant Professor and BS/AD Program Coordinator, Department of IT, Hamdard University Karachi
@@ -9,8 +11,9 @@ Launch your first cloud server, publish it, secure it, ship it in containers and
 - GitHub: https://github.com/iqbalsound
 
 ## Start here
-- Students: [Lab Guide](docs/LAB_GUIDE.md)
-- Presenter: [slides](slides/) and [project report](REPORT.md)
+- **Account Setup (First-Time Students):** [AWS Free Tier Setup & Security Guide](docs/AWS_FREE_TIER_GUIDE_BS_CADO.md) (root vs. IAM, AWS Console, signup steps, and billing alerts)
+- **Students:** [Lab Guide](docs/LAB_GUIDE.md)
+- **Presenter:** [slides](slides/) and [project report](REPORT.md)
 
 ## Mini-cloud quick start (optional)
 ```powershell
@@ -22,7 +25,7 @@ docker compose up -d --build --scale api=3
 ## Repository layout
 | Path | Content |
 |---|---|
-| `docs/` | Lab guide and AI prompt |
+| `docs/` | Lab guide, AWS Free Tier setup guide, and AI prompt |
 | `slides/` | Deck V5 |
 | `scripts/` | Lab scripts |
 | `docker-compose.yml`, `api/`, `nginx/`, `prometheus/`, `grafana/`, `data/`, `tools/` | Mini-cloud demo |
