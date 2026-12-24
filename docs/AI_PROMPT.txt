@@ -1,0 +1,9 @@
+Write a Bash script for Ubuntu Server LTS that:
+1. installs nginx and ufw,
+2. allows OpenSSH and Nginx HTTP in the firewall,
+3. enables the firewall without prompting,
+4. writes an HTML page that shows YOUR NAME and
+   BS CADO Semester I,
+5. enables and starts nginx.
+Use set -euo pipefail and put a comment on every
+line. Do not delete any files.

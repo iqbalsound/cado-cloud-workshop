@@ -1,0 +1,16 @@
+account,type,debit_pkr,credit_pkr
+Cash at Bank,Asset,4200000,0
+Accounts Receivable,Asset,2850000,0
+Inventory,Asset,1950000,0
+Equipment,Asset,3400000,0
+Prepaid Expenses,Asset,300000,0
+Accounts Payable,Liability,0,2100000
+Bank Loan,Liability,0,3000000
+Share Capital,Equity,0,5000000
+Retained Earnings,Equity,0,1550000
+Sales Revenue,Income,0,6800000
+Cost of Sales,Expense,3600000,0
+Salaries Expense,Expense,1500000,0
+Rent Expense,Expense,400000,0
+Utilities Expense,Expense,250000,0
+TOTAL,,18450000,18450000

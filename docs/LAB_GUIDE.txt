@@ -1,0 +1,162 @@
+BS CADO WELCOME LAB - STEP-BY-STEP GUIDE
+One server, five tasks: Cloud, Cyber and AI
+Instructor: Iqbal Uddin Khan, DIT, Hamdard University
+
+HOW TO READ THIS GUIDE
+[PC]     = type in PowerShell on your laptop
+[SERVER] = type inside your Ubuntu server
+Type one command at a time and press Enter.
+
+============================================================
+TASK 0 - PREPARE YOUR SERVER (before the session)
+============================================================
+PATH A: Virtual machine (recommended)
+1. Install VirtualBox and download the latest Ubuntu Server LTS ISO.
+2. Create a new VM: 2 CPUs, 2 GB RAM, 20 GB disk, attach the ISO.
+3. Install Ubuntu. Username: student. Tick "Install OpenSSH server".
+4. Open VM Settings > Network > NAT > Port Forwarding. Add:
+     Name   Host Port   Guest Port
+     ssh    2222        22
+     web    8080        80
+     c1     8081        8081
+     c2     8082        8082
+     c3     8083        8083
+5. Start the VM.
+
+PATH B: AWS EC2 (optional)
+1. Launch an Ubuntu Server LTS instance (Free Tier eligible type).
+2. Create and download a key pair (key.pem).
+3. Security group: allow SSH (22) from "My IP" only.
+
+============================================================
+TASK 1 - LAUNCH YOUR FIRST CLOUD SERVER (10 min)
+============================================================
+1. Log in.
+   [PC] VM:   ssh -p 2222 student@127.0.0.1
+   [PC] AWS:  ssh -i key.pem ubuntu@PUBLIC_IP
+2. Type "yes" when asked about the fingerprint.
+3. Read your server's details.
+   [SERVER] hostnamectl        (operating system and kernel)
+   [SERVER] nproc              (number of CPUs)
+   [SERVER] free -h            (memory)
+   [SERVER] df -h /            (disk)
+   [SERVER] ip -brief address  (network)
+4. Update the package list.
+   [SERVER] sudo apt update
+CHECKPOINT: Screenshot of hostnamectl and free -h.
+
+============================================================
+TASK 2 - PUBLISH YOUR OWN WEB PAGE (8 min)
+============================================================
+1. [SERVER] sudo apt install -y nginx
+2. [SERVER] curl -I http://localhost      (expect "200 OK")
+3. [SERVER] sudo nano /var/www/html/index.html
+4. Type this, using your own name:
+     <h1>Hello, I am YOUR NAME</h1>
+     <p>My first cloud web server.</p>
+5. Save: Ctrl+O, Enter. Exit: Ctrl+X.
+6. Open in your laptop browser:
+     VM:  http://localhost:8080
+     AWS: add an inbound rule HTTP (80), then http://PUBLIC_IP
+CHECKPOINT: Screenshot of your page with the address bar.
+
+============================================================
+TASK 3 - SECURE IT: FIREWALL AND SSH KEYS (8 min)
+============================================================
+IMPORTANT: Allow SSH BEFORE enabling the firewall.
+1. [SERVER] sudo ufw allow OpenSSH
+2. [SERVER] sudo ufw allow 'Nginx HTTP'
+3. [SERVER] sudo ufw enable            (answer y)
+4. [SERVER] sudo ufw status verbose
+5. Type "exit", then create a key on your laptop:
+   [PC] ssh-keygen -t ed25519
+   Press Enter to accept the location. If a key already exists,
+   do not overwrite it.
+6. Copy the PUBLIC key to the server (one line):
+   [PC] VM:
+   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2222 student@127.0.0.1 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+   [PC] AWS:
+   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -i key.pem ubuntu@PUBLIC_IP "cat >> ~/.ssh/authorized_keys"
+7. Log in again with your new key:
+   [PC] VM:   ssh -p 2222 student@127.0.0.1
+   [PC] AWS:  ssh ubuntu@PUBLIC_IP
+   (You may be asked for your key passphrase, if you set one.)
+8. [SERVER] sudo journalctl -u ssh | tail
+CHECKPOINT: Screenshot of the firewall status and the key login.
+
+============================================================
+TASK 4 - SHIP IT IN A CONTAINER (10 min)
+============================================================
+1. [SERVER] sudo apt install -y docker.io
+2. Start three web servers that show your page:
+   [SERVER] sudo docker run -d --name web1 --restart unless-stopped -p 8081:80 -v /var/www/html:/usr/share/nginx/html:ro nginx:stable-alpine
+   [SERVER] sudo docker run -d --name web2 --restart unless-stopped -p 8082:80 -v /var/www/html:/usr/share/nginx/html:ro nginx:stable-alpine
+   [SERVER] sudo docker run -d --name web3 --restart unless-stopped -p 8083:80 -v /var/www/html:/usr/share/nginx/html:ro nginx:stable-alpine
+3. [SERVER] sudo docker ps
+4. Browse to ports 8081, 8082, 8083
+   (AWS: open these ports in the security group, from My IP).
+5. Crash web1 and watch it recover:
+   [SERVER] sudo kill -9 $(sudo docker inspect -f '{{.State.Pid}}' web1)
+   [SERVER] sudo docker ps      (web1 is back, "Up a few seconds")
+NOTE: "docker kill web1" counts as a manual stop, so Docker will
+NOT restart it. Use the command in step 5.
+NOTE: Ports published by Docker bypass ufw rules.
+CHECKPOINT: Screenshot of docker ps with three running containers.
+
+============================================================
+TASK 5 - LET AI HELP YOU AUTOMATE (8 min)
+============================================================
+1. Ask any AI assistant:
+   "Write a Bash script for Ubuntu: install nginx, open the firewall
+   for SSH and HTTP, publish a page with my name given as the first
+   argument. Comment each line."
+2. Safety checklist before running:
+   - No "rm -rf"
+   - No "curl ... | bash"
+   - No passwords or keys inside
+   - SSH is allowed before the firewall is enabled
+   - You can explain every line
+3. [SERVER] nano deploy.sh      (paste, save, exit)
+   A sample to compare with:
+     #!/bin/bash
+     set -e                                  # stop on error
+     NAME="${1:-Student}"                    # name from argument
+     sudo apt update                         # refresh package list
+     sudo apt install -y nginx               # web server
+     sudo ufw allow OpenSSH                  # keep SSH open
+     sudo ufw allow 'Nginx HTTP'             # allow web traffic
+     sudo ufw --force enable                 # firewall on
+     echo "<h1>Hello from $NAME</h1>" | sudo tee /var/www/html/index.html
+4. [SERVER] chmod +x deploy.sh
+5. [SERVER] ./deploy.sh Ali
+6. Delete the page:  [SERVER] sudo rm /var/www/html/index.html
+7. Run the script again and refresh your browser.
+CHECKPOINT: Screenshot of the script running and the rebuilt page.
+
+============================================================
+BONUS TASK 6 - AWS SERVER FROM ONE SCRIPT (at home)
+============================================================
+1. Launch a new Ubuntu instance; allow HTTP (80) in its security group.
+2. Under Advanced details > User data, paste:
+     #!/bin/bash
+     apt update
+     apt install -y nginx
+     echo "<h1>Built automatically</h1>" > /var/www/html/index.html
+3. Launch, wait 2-3 minutes, open http://PUBLIC_IP
+4. Terminate the instance when finished.
+
+============================================================
+CLEAN UP
+============================================================
+Containers: sudo docker rm -f web1 web2 web3
+VM:         sudo poweroff  (take a snapshot to keep progress)
+AWS:        TERMINATE instances and delete extra volumes. Turn on MFA.
+Never share .pem files, private keys or passwords.
+
+============================================================
+QUICK TROUBLESHOOTING
+============================================================
+SSH refused          : Is the VM running? Check port forwarding.
+Page does not open   : sudo systemctl status nginx ; check the port.
+AWS page not loading : Use http (not https); check the security group.
+"Permission denied"  : Check the username and the key used.

@@ -1,0 +1,19 @@
+# Word documents
+*.[dD][oO][cC][xX]
+~$*
+
+# Secrets and keys
+*.pem
+*.key
+.env
+id_ed25519*
+
+# Local files
+.venv/
+__pycache__/
+*.pyc
+*.zip
+.DS_Store
+Thumbs.db
+*.docx
+*.pptx
