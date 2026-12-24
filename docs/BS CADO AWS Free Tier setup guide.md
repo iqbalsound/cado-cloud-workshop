@@ -1,12 +1,15 @@
 # AWS Free Tier Account Setup & Security Guide for BS CADO Students
 
-**Prepared for:** BS CADO (Accounting & Data Operations) Students  
+**Prepared for:** BS CADO (Cloud Application Development and Operations) Students  
 **Workshop Context:** `cado-cloud-workshop-main`  
 **Author:** Iqbal uddin Khan  
+
+> **Cost & Security Reminder:** Never use the AWS Root user for daily lab work. Enable Multi-Factor Authentication (MFA) and AWS Budgets/billing alerts before launching EC2 instances or monitoring stacks.
 
 ---
 
 ## Table of Contents
+
 1. [Overview & Context for BS CADO](#1-overview--context-for-bs-cado)
 2. [Core Concepts: Root User, IAM Users, and the AWS Console](#2-core-concepts-root-user-iam-users-and-the-aws-console)
 3. [Pre-Setup Checklist & Important Billing Realities](#3-pre-setup-checklist--important-billing-realities)
@@ -27,13 +30,14 @@ To complete these labs safely without surprise charges, you need:
 - A clear mental model of **identity** (Root vs. IAM) and **interfaces** (Console vs. CLI/SSH).
 - **Billing alerts and budgets** configured before launching any EC2 instances or storage resources.
 
-> **Note on Zip Contents:** Note that as an AI assistant in this environment, I can inspect the provided archive metadata and file listing (`cado-cloud-workshop-main.zip`), rather than directly extracting/executing local zip binaries on your machine. If you want specific lines from `README.md`, `docs/LAB_GUIDE.md`, or `scripts/aws-webserver.sh` verified, paste those snippets into the chat.
+> **Archive Note:** This guide aligns with the repository layout in `cado-cloud-workshop-main.zip`. For hands-on commands and lab procedures, pair this document with [docs/LAB_GUIDE.md](LAB_GUIDE.md) and the workshop root [README.md](../README.md).
 
 ---
 
 ## 2. Core Concepts: Root User, IAM Users, and the AWS Console
 
 ### What is the AWS Root User?
+
 The **Root User** is the single identity created when you first register an AWS account using your email address and password.
 
 - **Capabilities:** Unrestricted access to **all** AWS services and resources in the account, including billing, account closure, and IAM policies.
@@ -41,12 +45,14 @@ The **Root User** is the single identity created when you first register an AWS 
 - **Rule of Thumb:** Use it to create the account, enable MFA, set up billing alerts, and create an **IAM Administrator/Student user**—then **lock it away** for daily lab work.
 
 ### What is IAM (Identity and Access Management)?
+
 **IAM** lets you create non-root identities (**IAM Users** or **IAM Roles**) with scoped permissions.
 
 - **Why use it:** Limits blast radius if a credential is leaked or a script misbehaves.
 - **Best practice:** Enable MFA on both the Root user and your IAM user.
 
 ### What is the AWS Management Console?
+
 The **AWS Management Console** is the web-based graphical user interface (GUI) for AWS (`https://console.aws.amazon.com/`).
 
 - **What you do there:**
@@ -60,7 +66,8 @@ The **AWS Management Console** is the web-based graphical user interface (GUI) f
 
 ## 3. Pre-Setup Checklist & Important Billing Realities
 
-Before clicking "Create an AWS Account":
+Before clicking **Create an AWS Account**:
+
 1. **Email Address:** A personal or academic email you can access long-term (avoid an address that expires right after graduation if you need account recovery).
 2. **Phone Number:** Capable of receiving SMS or voice verification codes.
 3. **Payment Method:** A valid debit/credit card supporting international/online transactions and temporary verification authorizations (often a small refundable hold).
@@ -130,14 +137,15 @@ Complete these steps **before** running any workshop scripts:
 ## 6. Connecting Your Account to `cado-cloud-workshop-main`
 
 Once your account and guardrails are ready:
-1. Review the workshop documentation in your extracted repo (`README.md`, `REPORT.md`, `docs/LAB_GUIDE.md`, and `slides/BS CADO Cloud Lab Deck V5.pdf`).
+
+1. Review the workshop documentation in your repository (`README.md`, `REPORT.md`, `docs/LAB_GUIDE.md`, and `slides/BS CADO Cloud Lab Deck V5.pdf`).
 2. Inspect the provisioning and deployment scripts before executing:
    - `scripts/aws-user-data.sh`
    - `scripts/aws-webserver.sh`
    - `scripts/deploy.sh`
    - `scripts/inspect-vm.sh`
    - `scripts/containers.sh`
-3. Verify your security group / firewall rules (only open required ports, avoid `0.0.0.0/0` for SSH unless intentionally scoped for a short lab).
+3. Verify your security group / firewall rules (only open required ports; avoid `0.0.0.0/0` for SSH unless intentionally scoped for a short lab).
 4. Bring up application/monitoring components as instructed by the lab guide (`docker-compose.yml`, `api/`, `nginx/`, `prometheus/`, `grafana/`).
 
 ---
@@ -145,6 +153,7 @@ Once your account and guardrails are ready:
 ## 7. End-of-Lab Cleanup Checklist
 
 To avoid ongoing charges after class or practice sessions:
+
 - [ ] Terminate EC2 instances (stopping an instance still keeps EBS storage billing).
 - [ ] Delete unused EBS volumes, Elastic IPs, and snapshots.
 - [ ] Remove test S3 buckets/objects created during storage demos (`tools/storage_demo.py`).
